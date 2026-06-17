@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess — Online Game</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-logo">♟ Chess</div>
+  <div class="room-info">
+    <span>Room:</span>
+    <span class="room-code" id="room-code-display">--------</span>
+    <button class="copy-btn" onclick="copyURL()">📋 Copy Link</button>
+  </div>
+</header>
+
+<!-- Disconnect banner -->
+<div class="dc-banner" id="dc-banner"></div>
+
+<!-- Draw offer banner -->
+<div class="draw-banner" id="draw-offer-banner">
+  <div id="draw-banner-text"></div>
+  <div class="draw-banner-btns">
+    <button class="draw-accept" onclick="acceptDraw()">Accept Draw</button>
+    <button class="draw-decline" onclick="declineDraw()">Decline</button>
+  </div>
+</div>
+
+<!-- Main layout -->
+<div class="game-container">
+
+  <!-- Board side -->
+  <div class="board-side">
+
+    <!-- Opponent strip (top) -->
+    <div class="player-strip" id="op-strip">
+      <div class="player-avatar">♟</div>
+      <div class="player-info">
+        <div class="player-name">Waiting for player...</div>
+        <div class="player-meta">Black</div>
+        <div class="captured-pieces"></div>
+      </div>
+      <div class="player-status">
+        <div class="status-dot"></div>
+        <span class="status-label">Offline</span>
+      </div>
+    </div>
+
+    <!-- Board wrapper -->
+    <div class="board-wrapper">
+      <div class="board-grid" id="chess-board"></div>
+    </div>
+
+    <!-- My strip (bottom) -->
+    <div class="player-strip" id="my-strip">
+      <div class="player-avatar">♙</div>
+      <div class="player-info">
+        <div class="player-name">You</div>
+        <div class="player-meta">White</div>
+        <div class="captured-pieces"></div>
+      </div>
+      <div class="player-status">
+        <div class="status-dot online"></div>
+        <span class="status-label">Online</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Side panel -->
+  <div class="side-panel">
+
+    <!-- Status -->
+    <div class="panel-section">
+      <div class="panel-title">Status</div>
+      <div class="status-banner waiting" id="status-banner">Connecting...</div>
+    </div>
+
+    <!-- Move history -->
+    <div class="panel-section" style="flex:1;overflow:hidden;display:flex;flex-direction:column;padding-bottom:0">
+      <div class="panel-title">Move History</div>
+      <div class="move-history" id="move-history">
+        <div style="color:var(--text-muted);font-size:0.8rem;text-align:center;padding:10px">No moves yet</div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="panel-section">
+      <div class="panel-title">Actions</div>
+      <div class="action-buttons">
+        <button class="action-btn" onclick="offerDraw()" title="Offer Draw">½ Draw</button>
+        <button class="action-btn danger" onclick="resign()" title="Resign">⚑ Resign</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Waiting room overlay -->
+<div id="waiting-overlay" style="
+  position:fixed;inset:0;z-index:500;background:rgba(15,17,23,0.95);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;padding:30px;text-align:center;
+">
+  <div style="font-size:2.5rem">♟</div>
+  <h2 style="font-size:1.3rem;color:#fff">Waiting for opponent...</h2>
+  <p style="color:#9e9e9e;font-size:0.9rem">Share this link to invite someone to play:</p>
+  <div class="share-url-box">
+    <span id="share-url-val"></span>
+    <button onclick="copyShareURL()" title="Copy link">📋</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;color:#9e9e9e;font-size:0.85rem">
+    <div class="spinner"></div>
+    <span>Waiting...</span>
+  </div>
+  <p style="color:#666;font-size:0.75rem;max-width:300px">Room Code: <strong id="waiting-room-code" style="color:#5c6bc0;letter-spacing:2px"></strong></p>
+</div>
+
+<!-- Name entry modal -->
+<div class="modal-overlay" id="name-modal-overlay">
+  <div class="modal">
+    <h2>Enter Your Name</h2>
+    <p>Choose a display name to join this game.</p>
+    <div style="margin:16px 0">
+      <input type="text" class="name-modal-input" id="name-input"
+        placeholder="e.g. Rahul, Aman..." maxlength="20" autofocus>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-confirm" onclick="submitName()">Join Game</button>
+      <button class="btn btn-cancel" onclick="location.href='/'">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Promotion modal -->
+<div class="modal-overlay" id="promotion-modal-overlay">
+  <div class="modal" style="text-align:center">
+    <h2>Pawn Promotion</h2>
+    <p>Choose a piece to promote your pawn to:</p>
+    <div class="promotion-choices" id="promotion-choices"></div>
+  </div>
+</div>
+
+<!-- Game end modal -->
+<div class="modal-overlay" id="game-end-modal-overlay">
+  <div class="modal" style="text-align:center">
+    <div class="result-icon" id="result-icon">🏆</div>
+    <h2 id="result-title">Game Over</h2>
+    <p id="result-subtitle" style="margin-top:8px"></p>
+    <div class="result-stats">
+      <div class="stat-box">
+        <div class="stat-val" id="stat-moves">0</div>
+        <div class="stat-label">Total Moves</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-time">0:00</div>
+        <div class="stat-label">Time Played</div>
+      </div>
+    </div>
+    <div class="modal-btns" style="flex-direction:column;gap:10px">
+      <button class="btn btn-confirm" id="play-again-btn" onclick="requestPlayAgain()">🔄 Play Again</button>
+      <button class="btn btn-cancel" onclick="goHome()">↩ Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/chess-engine.js"></script>
+<script src="/js/game.js"></script>
+<script>
+  // Sync waiting room code display
+  document.addEventListener('DOMContentLoaded', () => {
+    const rid = location.pathname.split('/').filter(Boolean).pop()?.toUpperCase();
+    const el = document.getElementById('waiting-room-code');
+    if (el) el.textContent = rid;
+  });
+</script>
+</body>
+</html>

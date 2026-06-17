@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess — Play Online</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e8eaf6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .logo {
+      font-size: 3rem;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 0 20px rgba(255,255,255,0.3));
+    }
+    h1 { font-size: 2rem; font-weight: 700; margin-bottom: 6px; color: #fff; }
+    .subtitle { color: #9e9e9e; margin-bottom: 40px; font-size: 1rem; }
+    .card {
+      background: #1a1d27;
+      border: 1px solid #2a2d3e;
+      border-radius: 16px;
+      padding: 36px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .card h2 { font-size: 1.25rem; margin-bottom: 20px; color: #ccc; text-align: center; }
+    .input-group { margin-bottom: 16px; }
+    label { display: block; margin-bottom: 6px; font-size: 0.85rem; color: #9e9e9e; font-weight: 500; }
+    input[type="text"] {
+      width: 100%; padding: 12px 14px;
+      background: #0f1117; border: 1px solid #2a2d3e;
+      border-radius: 8px; color: #fff;
+      font-size: 1rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus { border-color: #5c6bc0; }
+    input[type="text"]::placeholder { color: #555; }
+    .btn {
+      width: 100%; padding: 13px;
+      border: none; border-radius: 8px;
+      font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      margin-bottom: 10px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #5c6bc0, #3949ab);
+      color: #fff;
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #6879d4, #4554c0); transform: translateY(-1px); }
+    .btn-secondary {
+      background: #1f2235;
+      color: #9e9e9e;
+      border: 1px solid #2a2d3e;
+    }
+    .btn-secondary:hover { background: #252840; color: #fff; }
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0; color: #555; font-size: 0.85rem;
+    }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background:#2a2d3e; }
+    .join-section { display: none; }
+    .join-section.visible { display: block; }
+    .join-row { display: flex; gap: 8px; }
+    .join-row input { flex: 1; }
+    .join-row .btn { width: auto; padding: 12px 20px; margin: 0; }
+    .error-msg { color: #ef5350; font-size: 0.85rem; margin-top: 8px; display: none; }
+    .features {
+      display: flex; gap: 16px; margin-top: 32px;
+      flex-wrap: wrap; justify-content: center;
+    }
+    .feature {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.8rem; color: #666;
+    }
+    .feature span:first-child { font-size: 1rem; }
+    @media (max-width: 480px) { .card { padding: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="logo">♟</div>
+  <h1>Chess Online</h1>
+  <p class="subtitle">Play instantly — no account needed</p>
+
+  <div class="card">
+    <h2>Enter your name to play</h2>
+    <div class="input-group">
+      <label for="playerName">Your Display Name</label>
+      <input type="text" id="playerName" placeholder="e.g. Rahul, Aman..." maxlength="20" autofocus>
+    </div>
+
+    <button class="btn btn-primary" onclick="createGame()">♟ Create New Game</button>
+
+    <div class="divider">or join an existing game</div>
+
+    <div class="input-group">
+      <label for="roomCode">Game Code</label>
+      <div class="join-row">
+        <input type="text" id="roomCode" placeholder="Enter 8-letter code..." maxlength="8" style="text-transform:uppercase">
+        <button class="btn btn-secondary" style="white-space:nowrap" onclick="joinGame()">Join →</button>
+      </div>
+    </div>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <div class="features">
+    <div class="feature"><span>⚡</span><span>Real-time multiplayer</span></div>
+    <div class="feature"><span>🔗</span><span>Share URL to invite</span></div>
+    <div class="feature"><span>🔒</span><span>No login required</span></div>
+    <div class="feature"><span>📱</span><span>Works on mobile</span></div>
+  </div>
+
+  <script>
+    const nameInput = document.getElementById('playerName');
+    const roomInput = document.getElementById('roomCode');
+    const errorMsg = document.getElementById('errorMsg');
+
+    roomInput.addEventListener('input', () => {
+      roomInput.value = roomInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    });
+
+    nameInput.addEventListener('keydown', e => { if(e.key==='Enter') createGame(); });
+    roomInput.addEventListener('keydown', e => { if(e.key==='Enter') joinGame(); });
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.style.display = 'block';
+      setTimeout(() => errorMsg.style.display = 'none', 4000);
+    }
+
+    async function createGame() {
+      const name = nameInput.value.trim();
+      if (!name) { nameInput.focus(); showError('Please enter your name first.'); return; }
+      const btn = event.target;
+      btn.disabled = true; btn.textContent = 'Creating...';
+      try {
+        const res = await fetch('/api/create-room', { method: 'POST' });
+        const data = await res.json();
+        sessionStorage.setItem('pendingName', name);
+        window.location.href = data.url;
+      } catch(e) {
+        showError('Failed to create game. Please try again.');
+        btn.disabled = false; btn.textContent = '♟ Create New Game';
+      }
+    }
+
+    async function joinGame() {
+      const name = nameInput.value.trim();
+      const code = roomInput.value.trim().toUpperCase();
+      if (!name) { nameInput.focus(); showError('Please enter your name first.'); return; }
+      if (code.length < 4) { roomInput.focus(); showError('Please enter a valid game code.'); return; }
+      try {
+        const res = await fetch(`/api/room/${code}`);
+        if (!res.ok) { showError('Game not found. Check the code and try again.'); return; }
+        const data = await res.json();
+        if (data.isFull) { showError('That game is full (2 players max).'); return; }
+        sessionStorage.setItem('pendingName', name);
+        window.location.href = `/game/${code}`;
+      } catch(e) {
+        showError('Could not connect. Please try again.');
+      }
+    }
+  </script>
+</body>
+</html>
