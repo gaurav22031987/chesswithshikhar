@@ -291,7 +291,8 @@
         if (ri === 7) coordFile = `<span class="coord-file">${'abcdefgh'[col]}</span>`;
         if (ci === 0) coordRank = `<span class="coord-rank">${8 - row}</span>`;
 
-        const pieceHtml = piece ? `<span class="piece">${SYMBOLS[piece] || piece}</span>` : '';
+        const pieceColorClass = piece ? (piece === piece.toUpperCase() ? 'piece-white' : 'piece-black') : '';
+        const pieceHtml = piece ? `<span class="piece ${pieceColorClass}">${SYMBOLS[piece] || piece}</span>` : '';
 
         html += `<div class="${classes}" data-row="${row}" data-col="${col}">${coordRank}${coordFile}${pieceHtml}</div>`;
       }
