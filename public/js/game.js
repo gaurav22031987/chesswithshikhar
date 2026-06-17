@@ -3,8 +3,9 @@
   'use strict';
 
   // ─── Piece symbols ───────────────────────────────────────────────────────────
+  // All pieces use filled symbols — color is applied via CSS class
   const SYMBOLS = {
-    K:'♔', Q:'♕', R:'♖', B:'♗', N:'♘', P:'♙',
+    K:'♚', Q:'♛', R:'♜', B:'♝', N:'♞', P:'♟',
     k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟'
   };
   const PIECE_NAMES = { k:'King', q:'Queen', r:'Rook', b:'Bishop', n:'Knight', p:'Pawn' };
